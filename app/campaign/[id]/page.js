@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
-import UserSwitcher from '@/components/UserSwitcher';
+import AuthNav from '@/components/AuthNav';
 
 function StatusBadge({ status }) {
   const labels = {
@@ -117,8 +117,12 @@ export default function CampaignReview() {
   useEffect(() => {
     if (!id) return;
     fetch(`/api/campaigns/${id}`)
-      .then(r => r.json())
+      .then(r => {
+        if (r.status === 401) { router.push('/login'); return null; }
+        return r.json();
+      })
       .then(data => {
+        if (!data) return;
         setCampaign(data);
         setEditedBody(data.personalized_body || '');
         setEditedSubject(data.personalized_subject || '');
@@ -255,7 +259,7 @@ export default function CampaignReview() {
           <Link href="/" className="nav-link">← New Campaign</Link>
           <Link href="/history" className="nav-link">History</Link>
           <StatusBadge status={campaign.status} />
-          <UserSwitcher />
+          <AuthNav />
         </div>
       </nav>
 

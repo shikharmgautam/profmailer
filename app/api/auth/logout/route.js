@@ -12,7 +12,7 @@ export async function POST(request) {
     }
 
     const res = Response.json({ success: true, message: 'Logged out successfully.' });
-    clearSessionCookie(res);
+    clearSessionCookie(res, request);
     return res;
   } catch (err) {
     console.error('Logout error:', err);

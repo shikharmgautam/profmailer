@@ -20,7 +20,10 @@ export default function HistoryPage() {
 
   useEffect(() => {
     fetch('/api/campaigns/list')
-      .then(r => r.json())
+      .then(r => {
+        if (r.status === 401) { router.push('/login'); return []; }
+        return r.json();
+      })
       .then(data => { setCampaigns(Array.isArray(data) ? data : []); setLoading(false); })
       .catch(() => setLoading(false));
   }, []);

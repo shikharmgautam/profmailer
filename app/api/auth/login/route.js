@@ -38,7 +38,7 @@ export async function POST(request) {
       message: 'Signed in successfully.'
     });
 
-    attachSessionCookie(res, session.token);
+    attachSessionCookie(res, session.token, request);
     return res;
   } catch (err) {
     console.error('Login error:', err);

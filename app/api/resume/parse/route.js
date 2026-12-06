@@ -82,10 +82,9 @@ Respond in this exact JSON format:
 
     const parsed = JSON.parse(match[1]);
 
-    // Update user profile in database
+    // Update user profile in database — never overwrite the user's login email from resume text
     await updateUserProfile({
       name: parsed.name || undefined,
-      email: parsed.email || undefined,
       education: parsed.education || '',
       target_degree: parsed.target_degree || '',
       research_interests: parsed.research_interests || '',
@@ -96,10 +95,14 @@ Respond in this exact JSON format:
     }, userId);
 
     const updated = await getUserProfile(userId);
+    if (updated) {
+      delete updated.password_hash;
+    }
 
     return Response.json({
       success: true,
       profile: updated,
+      extracted_email: parsed.email || null,
       suggested_fields: parsed.suggested_fields || [],
     });
   } catch (err) {

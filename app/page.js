@@ -103,6 +103,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState('direct'); // 'direct' | 'discover'
   const [gmailStatus, setGmailStatus] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
   const [campaigns, setCampaigns] = useState([]);
   const [loading, setLoading] = useState(false);
   const [activeCampaign, setActiveCampaign] = useState(null);
@@ -133,14 +134,12 @@ export default function Home() {
   const [resumeText, setResumeText] = useState('');
   const resumeFileRef = useRef(null);
 
-  useEffect(() => {
-    fetch('/api/auth/status').then(r => r.json()).then(setGmailStatus).catch(() => {});
-    fetch('/api/campaigns/list').then(r => r.json()).then(setCampaigns).catch(() => {});
-    loadProfile();
-  }, []);
-
   const loadProfile = () => {
-    fetch('/api/profile').then(r => r.json()).then(p => {
+    fetch('/api/profile').then(r => {
+      if (r.status === 401) { router.push('/login'); return null; }
+      return r.json();
+    }).then(p => {
+      if (!p) return;
       setProfile(p);
       if (p?.research_interests && !discoverField) {
         setDiscoverField(p.research_interests);
@@ -149,6 +148,19 @@ export default function Home() {
         setDiscoverDegree(p.target_degree);
       }
     }).catch(() => {});
+  };
+
+  const handleUserLoaded = () => {
+    setAuthReady(true);
+    fetch('/api/auth/status').then(r => r.json()).then(setGmailStatus).catch(() => {});
+    fetch('/api/campaigns/list')
+      .then(r => {
+        if (r.status === 401) { router.push('/login'); return []; }
+        return r.json();
+      })
+      .then(data => setCampaigns(Array.isArray(data) ? data : []))
+      .catch(() => {});
+    loadProfile();
   };
 
   useEffect(() => {
@@ -187,6 +199,10 @@ export default function Home() {
         }),
       });
       const data = await res.json();
+      if (res.status === 401) {
+        router.push('/login');
+        return;
+      }
       if (data.campaignId) {
         const campRes = await fetch(`/api/campaigns/${data.campaignId}`);
         const camp = await campRes.json();
@@ -258,6 +274,11 @@ export default function Home() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
+        if (res.status === 401) {
+          alert('Your session expired. Please sign in again.');
+          router.push('/login');
+          return;
+        }
         const data = await res.json();
         if (data.success) {
           setProfile(data.profile);
@@ -288,6 +309,11 @@ export default function Home() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ resumeText }),
       });
+      if (res.status === 401) {
+        alert('Your session expired. Please sign in again.');
+        router.push('/login');
+        return;
+      }
       const data = await res.json();
       if (data.success) {
         setProfile(data.profile);
@@ -317,10 +343,18 @@ export default function Home() {
           <Link href="/history" className="nav-link">History</Link>
           <Link href="/profile" className="nav-link">Profile & Resume</Link>
           {gmailStatus !== null && <GmailBadge gmailStatus={gmailStatus} />}
-          <AuthNav onUserLoaded={loadProfile} />
+          <AuthNav onUserLoaded={handleUserLoaded} />
         </div>
       </nav>
 
+      {!authReady ? (
+        <div className="main-content" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '50vh' }}>
+          <div style={{ textAlign: 'center', color: 'var(--text2)' }}>
+            <div className="spinner" style={{ width: 32, height: 32, margin: '0 auto 12px' }} />
+            <div style={{ fontSize: '0.9rem' }}>Verifying session…</div>
+          </div>
+        </div>
+      ) : (
       <div className="main-content">
         {/* Top Applicant Ribbon */}
         <div className="applicant-ribbon">
@@ -733,7 +767,7 @@ export default function Home() {
             )}
 
             {/* RECENT CAMPAIGNS TABLE */}
-            {campaigns.length > 0 && (
+            {Array.isArray(campaigns) && campaigns.length > 0 && (
               <div style={{ maxWidth: 880, margin: '40px auto 0' }}>
                 <div className="flex-between mb-4">
                   <h2 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text2)' }}>Recent Campaigns</h2>
@@ -782,6 +816,7 @@ export default function Home() {
           </>
         )}
       </div>
+      )}
 
       {/* QUICK RESUME UPLOAD MODAL */}
       {showResumeModal && (

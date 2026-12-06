@@ -55,7 +55,7 @@ export async function POST(request) {
       message: 'Account created successfully.'
     }, { status: 201 });
 
-    attachSessionCookie(res, session.token);
+    attachSessionCookie(res, session.token, request);
     return res;
   } catch (err) {
     console.error('Registration error:', err);

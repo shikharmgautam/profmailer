@@ -1,10 +1,12 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { EMAIL_PRESET_TEMPLATES } from '@/lib/templates';
 import AuthNav from '@/components/AuthNav';
 
 export default function ProfilePage() {
+  const router = useRouter();
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
@@ -19,12 +21,20 @@ export default function ProfilePage() {
   const [suggestedFields, setSuggestedFields] = useState([]);
   const fileInputRef = useRef(null);
 
-  useEffect(() => {
-    fetch('/api/profile').then(r => r.json()).then(p => {
+  const loadProfileData = () => {
+    fetch('/api/profile').then(r => {
+      if (r.status === 401) { router.push('/login'); return null; }
+      return r.json();
+    }).then(p => {
+      if (!p) return;
       setProfile(p);
       setForm(p || {});
-    });
-    fetch('/api/auth/status').then(r => r.json()).then(setGmailStatus);
+    }).catch(() => {});
+    fetch('/api/auth/status').then(r => r.json()).then(setGmailStatus).catch(() => {});
+  };
+
+  useEffect(() => {
+    loadProfileData();
   }, []);
 
   const handleChange = (k, v) => setForm(f => ({ ...f, [k]: v }));
@@ -37,7 +47,15 @@ export default function ProfilePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
+      if (res.status === 401) {
+        router.push('/login');
+        return;
+      }
       const updated = await res.json();
+      if (!res.ok) {
+        alert(updated.error || 'Failed to save profile');
+        return;
+      }
       setProfile(updated);
       setForm(updated);
       setSaved(true);
@@ -78,7 +96,10 @@ export default function ProfilePage() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
           });
-
+          if (res.status === 401) {
+            router.push('/login');
+            return;
+          }
           const data = await res.json();
           if (!res.ok || !data.success) {
             throw new Error(data.error || 'Failed to parse resume');
@@ -122,6 +143,10 @@ export default function ProfilePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ resumeText: form.cv_text }),
       });
+      if (res.status === 401) {
+        router.push('/login');
+        return;
+      }
       const data = await res.json();
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Failed to parse text');
@@ -321,7 +346,7 @@ export default function ProfilePage() {
                 />
               </div>
               <div className="form-group">
-                <label className="form-label">Your Email Address</label>
+                <label className="form-label">Your Email Address (Login Email)</label>
                 <input
                   id="profile-email"
                   className="form-input"
@@ -329,6 +354,7 @@ export default function ProfilePage() {
                   onChange={e => handleChange('email', e.target.value)}
                   placeholder="e.g. alex.chen@university.edu"
                 />
+                <div className="form-hint">Used to sign in to your ProfMailer account.</div>
               </div>
             </div>
 
