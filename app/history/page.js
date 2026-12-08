@@ -65,8 +65,8 @@ export default function HistoryPage() {
             <table className="history-table">
               <thead>
                 <tr>
-                  <th>Professor</th>
-                  <th>University</th>
+                  <th>Professor / Scientist</th>
+                  <th>Institution / Lab</th>
                   <th>Status</th>
                   <th>Recipient</th>
                   <th>Date</th>

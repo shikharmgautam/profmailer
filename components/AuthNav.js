@@ -11,14 +11,30 @@ export default function AuthNav({ onUserLoaded }) {
 
   useEffect(() => {
     let isMounted = true;
-    async function checkAuth() {
+    async function checkAuth(attempt = 0) {
       try {
-        const res = await fetch('/api/auth/me');
-        if (!res.ok) {
+        const res = await fetch('/api/auth/me', {
+          cache: 'no-store',
+          credentials: 'same-origin',
+        });
+        if (res.status === 401) {
           if (isMounted) {
             setUser(null);
             setLoading(false);
             router.push('/login');
+          }
+          return;
+        }
+        if (!res.ok) {
+          // Transient 5xx (e.g. cold route compile or DB reload): retry once before giving up
+          if (attempt < 2) {
+            await new Promise(r => setTimeout(r, 350));
+            if (isMounted) return checkAuth(attempt + 1);
+            return;
+          }
+          if (isMounted) {
+            setUser(null);
+            setLoading(false);
           }
           return;
         }
@@ -29,10 +45,15 @@ export default function AuthNav({ onUserLoaded }) {
           if (onUserLoaded) onUserLoaded(data.user);
         }
       } catch (e) {
+        // Network/abort during route transition: retry once before failing
+        if (attempt < 2) {
+          await new Promise(r => setTimeout(r, 350));
+          if (isMounted) return checkAuth(attempt + 1);
+          return;
+        }
         if (isMounted) {
           setUser(null);
           setLoading(false);
-          router.push('/login');
         }
       }
     }

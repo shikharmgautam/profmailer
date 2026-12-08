@@ -38,6 +38,13 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  const getRedirectTarget = () => {
+    if (typeof window === 'undefined') return '/';
+    const params = new URLSearchParams(window.location.search);
+    const from = params.get('from');
+    return from && from.startsWith('/') && !from.startsWith('//') ? from : '/';
+  };
+
   const handleQuickLogin = async (acc) => {
     setEmail(acc.email);
     setPassword('profmailer123');
@@ -47,14 +54,14 @@ export default function LoginPage() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
         body: JSON.stringify({ email: acc.email, password: 'profmailer123' })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Login failed');
-      router.push('/');
+      window.location.assign(getRedirectTarget());
     } catch (e) {
       setError(e.message);
-    } finally {
       setLoading(false);
     }
   };
@@ -80,6 +87,7 @@ export default function LoginPage() {
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
         body: JSON.stringify(payload)
       });
 
@@ -88,10 +96,9 @@ export default function LoginPage() {
         throw new Error(data.error || 'Authentication failed');
       }
 
-      router.push('/');
+      window.location.assign(getRedirectTarget());
     } catch (err) {
       setError(err.message);
-    } finally {
       setLoading(false);
     }
   };

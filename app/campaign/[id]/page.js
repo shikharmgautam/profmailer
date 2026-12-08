@@ -270,11 +270,11 @@ export default function CampaignReview() {
               {campaign.professor_name}
             </h1>
             <div style={{ color: 'var(--text2)', fontSize: '0.9rem' }}>
-              {prof.department ? `${prof.department} · ` : ''}{campaign.university}
+              {prof.title ? `${prof.title} · ` : ''}{prof.department ? `${prof.department} · ` : ''}{campaign.university}
               {prof.profile_url && (
                 <a href={prof.profile_url} target="_blank" rel="noreferrer"
                    style={{ color: 'var(--accent2)', marginLeft: 8, fontSize: '0.82rem' }}>
-                  ↗ Faculty Profile
+                  ↗ Official Profile
                 </a>
               )}
             </div>

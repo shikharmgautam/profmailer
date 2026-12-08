@@ -5,9 +5,9 @@ import Link from 'next/link';
 import AuthNav from '@/components/AuthNav';
 
 const STAGES = [
-  { id: 1, name: 'Identifying professor', desc: 'Searching official faculty profiles' },
-  { id: 2, name: 'Discovering publications', desc: 'Finding research contributions' },
-  { id: 3, name: 'Analyzing current research', desc: 'Lab activity and projects' },
+  { id: 1, name: 'Identifying researcher', desc: 'Searching official university or R&D lab profiles' },
+  { id: 2, name: 'Discovering publications', desc: 'Finding papers, reports, and patents' },
+  { id: 3, name: 'Analyzing current research', desc: 'Lab / division activity and projects' },
   { id: 4, name: 'Finding email address', desc: 'Verified from official sources' },
   { id: 5, name: 'Personalizing email', desc: 'Adapting template with verified facts' },
   { id: 6, name: 'Verifying claims', desc: 'Checking every factual assertion' },
@@ -117,10 +117,11 @@ export default function Home() {
   });
   const [showOptional, setShowOptional] = useState(false);
 
-  // Discover professors state
+  // Discover researchers state
   const [discoverField, setDiscoverField] = useState('');
   const [discoverRegion, setDiscoverRegion] = useState('India');
-  const [discoverDegree, setDiscoverDegree] = useState('PhD');
+  const [discoverInstitutionType, setDiscoverInstitutionType] = useState('all');
+  const [discoverDegree, setDiscoverDegree] = useState('Research Internship');
   const [discovering, setDiscovering] = useState(false);
   const [discoveredProfessors, setDiscoveredProfessors] = useState([]);
   const [countsByCountry, setCountsByCountry] = useState({});
@@ -232,6 +233,7 @@ export default function Home() {
         body: JSON.stringify({
           field: discoverField || profile?.research_interests || '',
           region: discoverRegion,
+          institutionType: discoverInstitutionType,
           targetDegree: discoverDegree,
           applicantBackground: [profile?.education, profile?.projects, profile?.skills].filter(Boolean).join('. '),
         }),
@@ -239,7 +241,7 @@ export default function Home() {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to discover professors');
+        throw new Error(data.error || 'Failed to discover researchers');
       }
 
       setDiscoveredProfessors(data.professors || []);
@@ -247,7 +249,7 @@ export default function Home() {
       setSelectedCountry('All');
       setProfSearchQuery('');
       if (!data.professors?.length) {
-        setDiscoverError('No professors found matching this exact query. Try broadening the research field.');
+        setDiscoverError('No researchers or scientists found matching this query. Try broadening the research field or selecting All Research Institutions.');
       }
     } catch (err) {
       setDiscoverError(err.message);
@@ -397,10 +399,10 @@ export default function Home() {
           <>
             <div className="hero" style={{ paddingBottom: 16 }}>
               <div className="hero-badge">
-                <span>✨</span> Powered by Gemini 3.8 + Real-Time Academic Search
+                <span>✨</span> IITs · IISERs · NISER · TIFR · DRDO · ISRO · CSIR · BARC · Global R&D
               </div>
-              <h1>Cold Email Academic Outreach<br />Grounded in Real Research</h1>
-              <p>Find matching faculty across universities or target a specific professor. Verified claims, zero hallucinations.</p>
+              <h1>Cold Email Research Outreach<br />Grounded in Real Work</h1>
+              <p>Find matching professors, scientists, and R&D labs across universities, IISERs/NISER/TIFR, DRDO, ISRO, CSIR, BARC, DST/DBT, and global labs.</p>
             </div>
 
             {/* Mode Switcher Tabs */}
@@ -410,18 +412,18 @@ export default function Home() {
                 className={`mode-tab ${activeTab === 'direct' ? 'active' : ''}`}
                 onClick={() => setActiveTab('direct')}
               >
-                <span>🎯</span> Direct Professor Outreach
+                <span>🎯</span> Direct Researcher / Scientist Outreach
               </button>
               <button
                 id="mode-discover-tab"
                 className={`mode-tab ${activeTab === 'discover' ? 'active' : ''}`}
                 onClick={() => setActiveTab('discover')}
               >
-                <span>🌐</span> Discover Professors & Labs
+                <span>🌐</span> Discover Researchers & Labs
               </button>
             </div>
 
-            {/* TAB 1: DIRECT PROFESSOR OUTREACH */}
+            {/* TAB 1: DIRECT OUTREACH */}
             {activeTab === 'direct' && (
               <form
                 onSubmit={(e) => {
@@ -433,18 +435,18 @@ export default function Home() {
               >
                 <div className="form-section">
                   <div className="form-section-title">
-                    <span>📋</span> Targeted Professor Details
+                    <span>📋</span> Targeted Professor / Scientist Details
                   </div>
 
                   <div className="form-row">
                     <div className="form-group">
                       <label className="form-label">
-                        Professor's Full Name <span className="required-star">*</span>
+                        Professor / Scientist Full Name <span className="required-star">*</span>
                       </label>
                       <input
                         id="prof-name"
                         className="form-input"
-                        placeholder="e.g. Usha Kiruthika"
+                        placeholder="e.g. Usha Kiruthika or Dr. Tessy Thomas"
                         value={directForm.professorName}
                         onChange={e => setDirectForm(f => ({ ...f, professorName: e.target.value }))}
                         required
@@ -452,12 +454,12 @@ export default function Home() {
                     </div>
                     <div className="form-group">
                       <label className="form-label">
-                        University / Institution <span className="required-star">*</span>
+                        University / Research Organization <span className="required-star">*</span>
                       </label>
                       <input
                         id="university"
                         className="form-input"
-                        placeholder="e.g. NIT Trichy"
+                        placeholder="e.g. IIT Madras, DRDO ADE, ISRO VSSC, CSIR-NAL"
                         value={directForm.university}
                         onChange={e => setDirectForm(f => ({ ...f, university: e.target.value }))}
                         required
@@ -505,12 +507,12 @@ export default function Home() {
                   {loading ? (
                     <><div className="spinner" /> Starting research...</>
                   ) : (
-                    <><span>🔍</span> Research Professor & Prepare Email</>
+                    <><span>🔍</span> Research & Prepare Outreach Email</>
                   )}
                 </button>
 
                 <div style={{ textAlign: 'center', marginTop: 12, fontSize: '0.8rem', color: 'var(--text3)' }}>
-                  Identifies faculty page, verifies citations via OpenAlex, scrapes official contact info, and tailors the email.
+                  Identifies faculty/scientist profile, verifies papers & projects, scrapes official contact info, and tailors the email.
                 </div>
               </form>
             )}
@@ -521,7 +523,7 @@ export default function Home() {
                 <form onSubmit={handleDiscover} className="campaign-form-wrap" style={{ maxWidth: '100%', marginBottom: 24 }}>
                   <div className="form-section">
                     <div className="form-section-title flex-between">
-                      <span>🔬 Find Matching Professors by Research Field</span>
+                      <span>🔬 Find Matching Professors, Scientists & R&D Labs</span>
                       {profile?.research_interests && (
                         <button
                           type="button"
@@ -543,7 +545,7 @@ export default function Home() {
                       <input
                         id="discover-field-input"
                         className="form-input"
-                        placeholder="e.g. Multi-Agent Systems, Quantum Machine Learning, Computer Vision in Medical Imaging"
+                        placeholder="e.g. Radar Signal Processing, Composite Materials, Embedded FPGA, Satellite Propulsion"
                         value={discoverField}
                         onChange={e => setDiscoverField(e.target.value)}
                         required
@@ -557,6 +559,21 @@ export default function Home() {
 
                     <div className="form-row">
                       <div className="form-group">
+                        <label className="form-label">Institution Category</label>
+                        <select
+                          id="discover-inst-type-select"
+                          className="form-input"
+                          value={discoverInstitutionType}
+                          onChange={e => setDiscoverInstitutionType(e.target.value)}
+                        >
+                          <option value="all">All Research Institutions (Universities + IISERs + National Labs)</option>
+                          <option value="national_labs">National R&D Labs & Research Institutes (DRDO, ISRO, CSIR, BARC, IISER, TIFR, DST/DBT)</option>
+                          <option value="academic">Universities & Science Institutes (IITs, IISc, IISERs, NISER, NITs, Global)</option>
+                          <option value="industry_rd">Corporate / Industrial R&D Labs</option>
+                        </select>
+                      </div>
+
+                      <div className="form-group">
                         <label className="form-label">Target Region / Country</label>
                         <select
                           id="discover-region-select"
@@ -564,9 +581,9 @@ export default function Home() {
                           value={discoverRegion}
                           onChange={e => setDiscoverRegion(e.target.value)}
                         >
+                          <option value="India">India (IITs, IISERs, TIFR, DRDO, ISRO, CSIR, BARC, DST/DBT)</option>
                           <option value="Global">Global (All Regions)</option>
                           <option value="United States">United States</option>
-                          <option value="India">India</option>
                           <option value="Europe">Europe / UK</option>
                           <option value="Canada">Canada</option>
                           <option value="Australia">Australia / New Zealand</option>
@@ -575,17 +592,19 @@ export default function Home() {
                       </div>
 
                       <div className="form-group">
-                        <label className="form-label">Position / Degree Goal</label>
+                        <label className="form-label">Position / Research Goal</label>
                         <select
                           id="discover-degree-select"
                           className="form-input"
                           value={discoverDegree}
                           onChange={e => setDiscoverDegree(e.target.value)}
                         >
-                          <option value="PhD">PhD Student</option>
+                          <option value="Research Internship">Research Internship / Project Trainee</option>
+                          <option value="1-Year Research Internship">1-Year Research Residency / Fellow</option>
+                          <option value="JRF / SRF / Research Assistant">JRF / SRF / Research Assistant</option>
+                          <option value="Summer Internship">Summer / Winter Internship</option>
                           <option value="Master's Thesis">Master's Thesis / MS</option>
-                          <option value="Research Assistantship">Research Assistant (RA)</option>
-                          <option value="Summer Internship">Research Internship</option>
+                          <option value="PhD">PhD Student</option>
                           <option value="Postdoctoral">Postdoctoral Researcher</option>
                         </select>
                       </div>
@@ -599,9 +618,9 @@ export default function Home() {
                     disabled={discovering || !discoverField.trim()}
                   >
                     {discovering ? (
-                      <><div className="spinner" /> Scanning Universities, Labs & Faculty Directories...</>
+                      <><div className="spinner" /> Scanning Universities, DRDO/ISRO/CSIR Labs & Researchers...</>
                     ) : (
-                      <><span>🌐</span> Search Top Professors & Colleges</>
+                      <><span>🌐</span> Search Researchers, Scientists & Labs</>
                     )}
                   </button>
                 </form>
@@ -631,11 +650,11 @@ export default function Home() {
                       <div className="flex-between mb-3" style={{ alignItems: 'flex-start' }}>
                         <div>
                           <h2 style={{ fontSize: '1.25rem', fontWeight: 800 }}>
-                            🎓 Discovered Faculty ({filteredProfessors.length} of {discoveredProfessors.length})
+                            🔬 Discovered Researchers & Scientists ({filteredProfessors.length} of {discoveredProfessors.length})
                           </h2>
                           <div style={{ fontSize: '0.82rem', color: 'var(--text2)', marginTop: 2 }}>
                             {discoverRegion === 'India' ? (
-                              <span>⚡ <strong>Sorted by NIRF Ranking</strong> (Top National Engineering & Research Institutes)</span>
+                              <span>⚡ <strong>Prioritized by National R&D & NIRF Standing</strong> (IISERs, NISER, TIFR, DRDO, ISRO, CSIR, BARC, IITs, IISc, NITs)</span>
                             ) : (
                               <span>⚡ <strong>Sorted Country-Wise</strong> across {countryList.length || 1} regions</span>
                             )}
@@ -648,7 +667,7 @@ export default function Home() {
                             type="text"
                             className="form-input"
                             style={{ padding: '6px 12px', fontSize: '0.82rem' }}
-                            placeholder="🔍 Filter by name or college..."
+                            placeholder="🔍 Filter by name, DRDO, ISRO, IIT..."
                             value={profSearchQuery}
                             onChange={e => setProfSearchQuery(e.target.value)}
                           />
@@ -697,7 +716,9 @@ export default function Home() {
                                 ) : null}
                               </div>
                               <div className="prof-uni">{p.university}</div>
-                              <div className="prof-dept">{p.department}</div>
+                              <div className="prof-dept">
+                                {p.role ? `${p.role} · ` : ''}{p.department}
+                              </div>
                             </div>
 
                             <div className="prof-focus">
@@ -777,7 +798,7 @@ export default function Home() {
                   <table className="history-table">
                     <thead>
                       <tr>
-                        <th>Professor</th>
+                        <th>Professor / Scientist</th>
                         <th>Status</th>
                         <th>Date</th>
                         <th>Recipient</th>
